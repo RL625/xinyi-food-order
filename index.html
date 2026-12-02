@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>信義分處 同仁訂餐</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card h2 { font-size: 1.1rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    select, input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      background: #fff;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    .store-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .store-tab {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.15s;
+    }
+    .store-tab.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .menu-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+      background: #fff;
+    }
+    .menu-item:hover { border-color: var(--primary); background: #eff6ff; }
+    .menu-item .price { color: var(--primary); font-weight: 600; margin-top: 2px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #15803d; }
+    .btn-outline {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-group { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { background: #f1f5f9; font-weight: 600; position: sticky; top: 0; }
+    tr:hover { background: #f8fafc; }
+    .empty { text-align: center; color: var(--muted); padding: 24px; }
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .search-box { margin-bottom: 8px; }
+    .note { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 4px 8px;
+    }
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: center;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+    }
+    .qty-btn:hover { background: #f1f5f9; }
+  </style>
+</head>
+<body>
+  <h1>信義分處 同仁訂餐</h1>
+  <p class="subtitle">僅使用分機點餐 · 可匯出 CSV · 資料存在本機瀏覽器</p>
+
+  <!-- 選擇店家 -->
+  <div class="card">
+    <h2>1. 選擇店家</h2>
+    <div class="store-tabs">
+      <button class="store-tab active" data-store="3gupu" onclick="switchStore('3gupu')">三角埔仙草 後山埤店</button>
+      <button class="store-tab" data-store="dafang" onclick="switchStore('dafang')">大方冰品 信義總店</button>
+    </div>
+    <p class="note" id="storeInfo">三角埔仙草：忠孝東路五段786號 · 02-2726-3521 · 可外送</p>
+  </div>
+
+  <!-- 點餐區 -->
+  <div class="card">
+    <h2>2. 點餐</h2>
+    <div class="row">
+      <div>
+        <label>分機 / 姓名</label>
+        <input type="text" id="searchStaff" class="search-box" placeholder="輸入分機或姓名搜尋..." oninput="filterStaff()" />
+        <select id="staffSelect" size="6" style="height: 160px;"></select>
+      </div>
+      <div>
+        <label>備註（可選）</label>
+        <textarea id="noteInput" rows="3" placeholder="例：少糖、去冰、加煉乳..."></textarea>
+        <div style="margin-top: 12px;">
+          <label>數量</label>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <span id="qtyDisplay" style="min-width: 24px; text-align: center;">1</span>
+            <button class="qty-btn" onclick="changeQty(1)">＋</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <label style="margin-top: 16px;">點選品項（點一下即可加入）</label>
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+
+  <!-- 訂單列表 -->
+  <div class="card">
+    <h2>3. 目前訂單 <span class="badge" id="orderCount">0 筆</span></h2>
+    <div style="overflow-x: auto; max-height: 400px;">
+      <table>
+        <thead>
+          <tr>
+            <th>分機</th>
+            <th>姓名</th>
+            <th>店家</th>
+            <th>品項</th>
+            <th>數量</th>
+            <th>備註</th>
+            <th>金額</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="orderBody">
+          <tr><td colspan="8" class="empty">尚未有訂單</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="summary">
+      <div>合計：<span id="totalAmount">$0</span></div>
+      <div class="btn-group">
+        <button class="btn btn-outline" onclick="clearOrders()">清空全部</button>
+        <button class="btn btn-success" onclick="exportCSV()">匯出 CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="note" style="text-align: center; margin-top: 8px;">
+    資料僅存在你的瀏覽器 localStorage，不會上傳到任何伺服器。<br>
+    建議訂完後立刻匯出 CSV 備份。
+  </p>
+
+  <script>
+    // ========== 同仁名單 ==========
+    const staffList = [
+      { ext: "600", name: "楊主任" },
+      { ext: "500", name: "李審核員" },
+      // 第一股
+      { ext: "100", name: "林股長" },
+      { ext: "101", name: "顏稅務員" },
+      { ext: "102", name: "周稅務員" },
+      { ext: "103", name: "沈助理稅務員" },
+      { ext: "104", name: "蕭稅務員" },
+      { ext: "105", name: "湯稅務員" },
+      { ext: "106", name: "黃約僱稅務員" },
+      { ext: "107", name: "蘇約僱助理稅務員" },
+      { ext: "109", name: "陳約僱書記" },
+      { ext: "112", name: "林約僱稅務員" },
+      { ext: "113", name: "楊約僱稅務員" },
+      { ext: "114", name: "廖稅務員" },
+      { ext: "115", name: "吳稅務員" },
+      { ext: "117", name: "余稅務員" },
+      { ext: "218", name: "蔣助理稅務員" },
+      { ext: "220", name: "彭助理稅務員" },
+      // 第二股
+      { ext: "200", name: "李股長" },
+      { ext: "201", name: "王稅務員" },
+      { ext: "202", name: "王稅務員" },
+      { ext: "203", name: "陳稅務員" },
+      { ext: "204", name: "許稅務員" },
+      { ext: "207", name: "林約僱稅務員" },
+      { ext: "208", name: "游約僱稅務員" },
+      { ext: "209", name: "陳稅務員" },
+      { ext: "210", name: "朱稅務員" },
+      { ext: "211", name: "韓稅務員" },
+      { ext: "212", name: "嚴稅務員" },
+      { ext: "214", name: "田約僱助理稅務員" },
+      { ext: "219", name: "黃助理稅務員" },
+      { ext: "213", name: "朱約僱書記" },
+      { ext: "206", name: "鄭助理稅務員" },
+      // 第三股
+      { ext: "300", name: "蔡股長" },
+      { ext: "301", name: "劉稅務員" },
+      { ext: "302", name: "張辦事員" },
+      { ext: "303", name: "張助理稅務員" },
+      { ext: "304", name: "蔡約僱助理稅務員" },
+      { ext: "305", name: "高稅務員" },
+      { ext: "306", name: "嚴助理稅務員" },
+      { ext: "307", name: "曾助理稅務員" },
+      { ext: "308", name: "朱助理稅務員" },
+      { ext: "313", name: "王書記" },
+      { ext: "315", name: "吳小姐" },
+      { ext: "325", name: "郭約僱書記" },
+      { ext: "326", name: "謝約僱書記" },
+    ];
+
+    // ========== 菜單 ==========
+    const menus = {
+      "3gupu": {
+        name: "三角埔仙草 後山埤店",
+        info: "三角埔仙草：忠孝東路五段786號 · 02-2726-3521 · 可外送",
+        items: [
+          { name: "綜合仙草冰", price: 70 },
+          { name: "芋薯綜合仙草冰", price: 80 },
+          { name: "原味仙草冰", price: 60 },
+          { name: "珍珠仙草冰", price: 70 },
+          { name: "芋圓仙草冰", price: 70 },
+          { name: "綜合燒仙草", price: 65 },
+          { name: "芋薯綜合燒仙草", price: 75 },
+          { name: "原味燒仙草", price: 55 },
+          { name: "芋圓燒仙草", price: 65 },
+          { name: "綜合豆花", price: 60 },
+          { name: "花生豆花", price: 50 },
+          { name: "紅豆豆花", price: 50 },
+          { name: "綠豆豆花", price: 50 },
+          { name: "珍珠豆花", price: 60 },
+          { name: "芋圓豆花", price: 60 },
+          { name: "原味仙草凍飲(M)", price: 40 },
+          { name: "原味仙草凍飲(L)", price: 50 },
+          { name: "低糖仙草凍飲(M)", price: 50 },
+          { name: "低糖仙草凍飲(L)", price: 60 },
+          { name: "無糖仙草凍飲(M)", price: 50 },
+          { name: "無糖仙草凍飲(L)", price: 60 },
+          { name: "檢檬仙草凍飲(M)", price: 50 },
+          { name: "檢檬仙草凍飲(L)", price: 60 },
+          { name: "牛奶仙草凍飲(M)", price: 65 },
+          { name: "牛奶仙草凍飲(L)", price: 80 },
+          { name: "低糖仙草茶(M)", price: 45 },
+          { name: "低糖仙草茶(L)", price: 55 },
+          { name: "無糖仙草茶(M)", price: 45 },
+          { name: "無糖仙草茶(L)", price: 55 },
+          { name: "紅豆湯", price: 55 },
+          { name: "綜合紅豆湯", price: 65 },
+          { name: "花生湯", price: 60 },
+          { name: "綜合花生湯", price: 70 },
+        ]
+      },
+      "dafang": {
+        name: "大方冰品 信義總店",
+        info: "大方冰品：信義路六段99號 · 02-2726-0558 · 可外送",
+        items: [
+          { name: "刨冰(任選4樣配料)", price: 75 },
+          { name: "刨冰加煉乳", price: 85 },
+          { name: "紅豆牛奶冰", price: 85 },
+          { name: "花生牛奶冰", price: 100 },
+          { name: "蜜戀黑糖冰", price: 85 },
+          { name: "冰豆花", price: 60 },
+          { name: "嫩仙草", price: 60 },
+          { name: "意仁湯", price: 55 },
+          { name: "綠豆湯", price: 50 },
+          { name: "熱豆花", price: 60 },
+          { name: "薑汁豆花", price: 65 },
+          { name: "紅豆湯", price: 60 },
+          { name: "燒仙草", price: 60 },
+          { name: "花生湯", price: 70 },
+          { name: "紅豆湯豆花", price: 60 },
+          { name: "花生湯豆花", price: 60 },
+          { name: "甜湯芝麻湯圓", price: 70 },
+          { name: "紅豆湯芝麻湯圓", price: 85 },
+          { name: "花生湯芝麻湯圓", price: 95 },
+          { name: "芒果牛奶冰", price: 180 },
+          { name: "桂圓紫米粥", price: 70 },
+        ]
+      }
+    };
+
+    // ========== 狀態 ==========
+    let currentStore = "3gupu";
+    let qty = 1;
+    let orders = JSON.parse(localStorage.getItem("xinyi_orders") || "[]");
+
+    // ========== 初始化 ==========
+    function init() {
+      renderStaff();
+      renderMenu();
+      renderOrders();
+    }
+
+    function switchStore(store) {
+      currentStore = store;
+      document.querySelectorAll(".store-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.store === store);
+      });
+      document.getElementById("storeInfo").textContent = menus[store].info;
+      renderMenu();
+    }
+
+    function renderStaff(filter = "") {
+      const select = document.getElementById("staffSelect");
+      const q = filter.trim().toLowerCase();
+      const filtered = staffList.filter(s =>
+        s.ext.includes(q) || s.name.toLowerCase().includes(q)
+      );
+      select.innerHTML = filtered.map(s =>
+        `<option value="${s.ext}">轉${s.ext}　${s.name}</option>`
+      ).join("");
+      if (filtered.length > 0) select.selectedIndex = 0;
+    }
+
+    function filterStaff() {
+      renderStaff(document.getElementById("searchStaff").value);
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById("menuGrid");
+      const items = menus[currentStore].items;
+      grid.innerHTML = items.map((item, idx) => `
+        <div class="menu-item" onclick="addOrder(${idx})">
+          <div>${item.name}</div>
+          <div class="price">$${item.price}</div>
+        </div>
+      `).join("");
+    }
+
+    function changeQty(delta) {
+      qty = Math.max(1, Math.min(20, qty + delta));
+      document.getElementById("qtyDisplay").textContent = qty;
+    }
+
+    function addOrder(itemIdx) {
+      const select = document.getElementById("staffSelect");
+      if (!select.value) {
+        alert("請先選擇同仁分機");
+        return;
+      }
+      const staff = staffList.find(s => s.ext === select.value);
+      const item = menus[currentStore].items[itemIdx];
+      const note = document.getElementById("noteInput").value.trim();
+
+      orders.push({
+        id: Date.now() + Math.random(),
+        ext: staff.ext,
+        name: staff.name,
+        store: menus[currentStore].name,
+        storeKey: currentStore,
+        item: item.name,
+        price: item.price,
+        qty: qty,
+        note: note,
+        time: new Date().toLocaleString("zh-TW")
+      });
+
+      saveOrders();
+      renderOrders();
+
+      // 重置
+      document.getElementById("noteInput").value = "";
+      qty = 1;
+      document.getElementById("qtyDisplay").textContent = "1";
+    }
+
+    function renderOrders() {
+      const tbody = document.getElementById("orderBody");
+      document.getElementById("orderCount").textContent = orders.length + " 筆";
+
+      if (orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty">尚未有訂單</td></tr>`;
+        document.getElementById("totalAmount").textContent = "$0";
+        return;
+      }
+
+      tbody.innerHTML = orders.map((o, i) => `
+        <tr>
+          <td>轉${o.ext}</td>
+          <td>${o.name}</td>
+          <td>${o.storeKey === "3gupu" ? "三角埔" : "大方"}</td>
+          <td>${o.item}</td>
+          <td>${o.qty}</td>
+          <td>${o.note || "—"}</td>
+          <td>$${o.price * o.qty}</td>
+          <td><button class="delete-btn" onclick="deleteOrder(${i})" title="刪除">✕</button></td>
+        </tr>
+      `).join("");
+
+      const total = orders.reduce((sum, o) => sum + o.price * o.qty, 0);
+      document.getElementById("totalAmount").textContent = "$" + total;
+    }
+
+    function deleteOrder(index) {
+      if (confirm("確定要刪除這筆訂單？")) {
+        orders.splice(index, 1);
+        saveOrders();
+        renderOrders();
+      }
+    }
+
+    function clearOrders() {
+      if (orders.length === 0) return;
+      if (confirm("確定要清空全部訂單？此動作無法復原。")) {
+        orders = [];
+        saveOrders();
+        renderOrders();
+      }
+    }
+
+    function saveOrders() {
+      localStorage.setItem("xinyi_orders", JSON.stringify(orders));
+    }
+
+    function exportCSV() {
+      if (orders.length === 0) {
+        alert("目前沒有訂單可匯出");
+        return;
+      }
+
+      const header = ["分機", "姓名", "店家", "品項", "數量", "單價", "小計", "備註", "時間"];
+      const rows = orders.map(o => [
+        "轉" + o.ext,
+        o.name,
+        o.store,
+        o.item,
+        o.qty,
+        o.price,
+        o.price * o.qty,
+        o.note || "",
+        o.time
+      ]);
+
+      // 加上 BOM 讓 Excel 正確顯示中文
+      let csv = "\uFEFF" + header.join(",") + "\n";
+      csv += rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+
+      // 統計摘要
+      const total = orders.reduce((sum, o) => sum + o.price * o.qty, 0);
+      csv += `\n"合計","","","","","","${total}","",""\n`;
+
+      // 依店家分組統計
+      const byStore = {};
+      orders.forEach(o => {
+        if (!byStore[o.store]) byStore[o.store] = { count: 0, amount: 0 };
+        byStore[o.store].count += o.qty;
+        byStore[o.store].amount += o.price * o.qty;
+      });
+      csv += `\n"店家統計"\n`;
+      Object.entries(byStore).forEach(([store, data]) => {
+        csv += `"${store}","共 ${data.count} 份","金額 $${data.amount}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `信義分處訂餐_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // 啟動
+    init();
+  </script>
+</body>
+</html>
